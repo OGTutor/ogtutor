@@ -121,9 +121,12 @@ Right now I run my own small product studio: iOS apps, fast web tools on the edg
 ## 🧠 Engineering principles
 
 ```text
-▸ production-ready code          ▸ performance-first architecture
-▸ clean, scalable systems        ▸ reliability and stability
-▸ systems thinking               ▸ logic in pure functions, covered by tests
+▸ production-ready code
+▸ performance-first architecture
+▸ clean, scalable systems
+▸ reliability and stability
+▸ systems thinking
+▸ logic in pure functions, covered by tests
 ```
 
 <picture>
