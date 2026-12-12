@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="207" height="48" viewBox="0 0 207 48" role="img" aria-label="Wallets · JSON-RPC">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#22e6ff"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs>
+<rect x="1" y="1" width="205" height="46" rx="11" fill="#242938"/>
+<rect x="1.5" y="1.5" width="204" height="45" rx="10.5" fill="none" stroke="url(#g)" stroke-width="1.6"/>
+<text x="103.5" y="29.5" text-anchor="middle" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="15" font-weight="600" fill="#f2efff">Wallets · JSON-RPC</text>
+</svg>

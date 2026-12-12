@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="48" viewBox="0 0 216 48" role="img" aria-label="React Native · Expo">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff2bd6"/><stop offset="1" stop-color="#22e6ff"/></linearGradient></defs>
+<rect x="1" y="1" width="214" height="46" rx="11" fill="#242938"/>
+<rect x="1.5" y="1.5" width="213" height="45" rx="10.5" fill="none" stroke="url(#g)" stroke-width="1.6"/>
+<text x="108" y="29.5" text-anchor="middle" font-family="'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="15" font-weight="600" fill="#f2efff">React Native · Expo</text>
+</svg>
