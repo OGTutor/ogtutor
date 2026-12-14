@@ -1,0 +1,45 @@
+{
+  "allRepos": true,
+  "languages": [
+    {
+      "name": "Rust",
+      "color": "#dea584",
+      "pct": 35.03035447160015
+    },
+    {
+      "name": "TypeScript",
+      "color": "#3178c6",
+      "pct": 31.29611090465974
+    },
+    {
+      "name": "Python",
+      "color": "#3572A5",
+      "pct": 6.990635864530059
+    },
+    {
+      "name": "JavaScript",
+      "color": "#f1e05a",
+      "pct": 6.28707133065845
+    },
+    {
+      "name": "PHP",
+      "color": "#4F5D95",
+      "pct": 5.459138152285589
+    },
+    {
+      "name": "SCSS",
+      "color": "#c6538c",
+      "pct": 4.9272700333059145
+    },
+    {
+      "name": "C++",
+      "color": "#f34b7d",
+      "pct": 2.9791202350894848
+    },
+    {
+      "name": "Other",
+      "color": "#8b949e",
+      "pct": 7.03029900787061
+    }
+  ]
+}
