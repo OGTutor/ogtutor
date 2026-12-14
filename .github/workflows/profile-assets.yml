@@ -3,7 +3,9 @@
 #   - assets/generated/{stats,langs,activity}-*.svg  (scripts/build-stats.mjs)
 #   - profile-3d-contrib/*.svg                       (3D contribution graph)
 #   - assets/generated/snake-*.svg                   (contribution snake)
-# Uses only the built-in GITHUB_TOKEN (public profile data). No extra secrets.
+# Reads data with the PROFILE_TOKEN secret (fine-grained, read-only, all repos)
+# so private repos count toward the language cards; falls back to GITHUB_TOKEN
+# (public data only) while that secret is not set.
 name: profile assets
 
 on:
@@ -42,13 +44,13 @@ jobs:
 
       - name: Stats, languages and activity cards
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/build-stats.mjs
 
       - name: 3D contribution graph
         uses: yoshi389111/github-profile-3d-contrib@v0.9.3
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
 
       - name: Contribution snake

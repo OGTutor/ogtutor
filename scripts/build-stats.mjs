@@ -1,5 +1,7 @@
-// Builds the stats / languages / activity cards from the public GitHub GraphQL API.
-// Runs daily in GitHub Actions with the built-in GITHUB_TOKEN; no dependencies.
+// Builds the stats / languages / activity cards from the GitHub GraphQL API.
+// Runs daily in GitHub Actions with the PROFILE_TOKEN secret (read-only personal
+// token, so private repos count toward languages), falling back to GITHUB_TOKEN.
+// Only aggregate language shares are published, never private repo names.
 // Local run: GITHUB_TOKEN=$(gh auth token) node scripts/build-stats.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { THEMES, MONO, SANS, esc, f } from "./theme.mjs";
@@ -28,12 +30,29 @@ const main = await gql(
   `query($login:String!){user(login:$login){
     createdAt followers{totalCount}
     contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
-    repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false){totalCount nodes{stargazerCount
-      languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
+    repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false){totalCount nodes{stargazerCount}}
   }}`,
   { login: LOGIN },
 );
 const u = main.user;
+
+// languages: every owned non-fork repo the token can see (private ones too with PROFILE_TOKEN)
+const langRepos = [];
+for (let after = null; ; ) {
+  const d = await gql(
+    `query($login:String!,$after:String){user(login:$login){
+      repositories(first:100,after:$after,ownerAffiliations:OWNER,isFork:false){
+        pageInfo{hasNextPage endCursor}
+        nodes{isPrivate languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
+    }}`,
+    { login: LOGIN, after },
+  );
+  const page = d.user.repositories;
+  langRepos.push(...page.nodes);
+  if (!page.pageInfo.hasNextPage) break;
+  after = page.pageInfo.endCursor;
+}
+const sawPrivate = langRepos.some((r) => r.isPrivate);
 
 // all-time contributions, one calendar year per request
 let allTime = 0;
@@ -66,7 +85,7 @@ const st = streaks(days);
 const stars = u.repositories.nodes.reduce((s, r) => s + r.stargazerCount, 0);
 
 const langBytes = new Map();
-for (const r of u.repositories.nodes)
+for (const r of langRepos)
   for (const e of r.languages.edges) langBytes.set(e.node.name, (langBytes.get(e.node.name) || 0) + e.size);
 const langTotal = [...langBytes.values()].reduce((a, b) => a + b, 0) || 1;
 let langs = [...langBytes.entries()].sort((a, b) => b[1] - a[1]);
@@ -144,7 +163,7 @@ function langsCard(mode) {
     })
     .join("\n");
   const body = `<clipPath id="bar"><rect x="${bx}" y="${by}" width="${bw}" height="12" rx="6"/></clipPath><rect x="${bx}" y="${by}" width="${bw}" height="12" rx="6" fill="${t.border}" opacity=".5"/><g clip-path="url(#bar)">${segs}</g>\n${legend}`;
-  return card(t, mode, W, H, "LANGUAGES · PUBLIC REPOS", body);
+  return card(t, mode, W, H, sawPrivate ? "LANGUAGES · ALL REPOS" : "LANGUAGES · PUBLIC REPOS", body);
 }
 
 function activityCard(mode) {
