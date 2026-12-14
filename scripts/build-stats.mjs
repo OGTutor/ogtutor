@@ -43,7 +43,7 @@ for (let after = null; ; ) {
     `query($login:String!,$after:String){user(login:$login){
       repositories(first:100,after:$after,ownerAffiliations:OWNER,isFork:false){
         pageInfo{hasNextPage endCursor}
-        nodes{isPrivate languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
+        nodes{isPrivate languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}
     }}`,
     { login: LOGIN, after },
   );
@@ -85,13 +85,25 @@ const st = streaks(days);
 const stars = u.repositories.nodes.reduce((s, r) => s + r.stargazerCount, 0);
 
 const langBytes = new Map();
+const langColor = new Map();
 for (const r of langRepos)
-  for (const e of r.languages.edges) langBytes.set(e.node.name, (langBytes.get(e.node.name) || 0) + e.size);
+  for (const e of r.languages.edges) {
+    langBytes.set(e.node.name, (langBytes.get(e.node.name) || 0) + e.size);
+    if (e.node.color) langColor.set(e.node.name, e.node.color);
+  }
 const langTotal = [...langBytes.values()].reduce((a, b) => a + b, 0) || 1;
 let langs = [...langBytes.entries()].sort((a, b) => b[1] - a[1]);
 const top = langs.slice(0, 5).map(([name, b]) => ({ name, pct: (b / langTotal) * 100 }));
 const rest = 100 - top.reduce((s, l) => s + l.pct, 0);
 if (rest > 0.05) top.push({ name: "Other", pct: rest });
+
+// aggregate shares for scripts/patch-3d-langs.mjs (the 3D graph's pie)
+{
+  const pie = langs.slice(0, 7).map(([name, b]) => ({ name, color: langColor.get(name) || "#8b949e", pct: (b / langTotal) * 100 }));
+  const pieRest = 100 - pie.reduce((s, l) => s + l.pct, 0);
+  if (pieRest > 0.05) pie.push({ name: "Other", color: "#8b949e", pct: pieRest });
+  writeFileSync(new URL("languages.json", OUT), JSON.stringify({ allRepos: sawPrivate, languages: pie }, null, 2) + "\n");
+}
 
 const updated = new Date().toISOString().slice(0, 10);
 const fmt = (n) => n.toLocaleString("en-US");

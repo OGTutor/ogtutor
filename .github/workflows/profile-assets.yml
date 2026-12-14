@@ -53,6 +53,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
 
+      # The 3D graph only sees public repos in its language pie (GitHub hides
+      # private contributions per repo), so redraw it from all-repo byte shares.
+      - name: All-repo languages in the 3D graph
+        run: node scripts/patch-3d-langs.mjs
+
       - name: Contribution snake
         uses: Platane/snk/svg-only@v3
         with:
